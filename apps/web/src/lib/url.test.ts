@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detailPath, isBrokenLink, isWebUrl, shortUrl } from './url'
+import { detailPath, isBrokenLink, isWebUrl, normalizeStartUrl, shortUrl } from './url'
 
 describe('url', () => {
   it('encode l\'URL dans le chemin de la fiche', () => {
@@ -27,5 +27,14 @@ describe('url', () => {
     expect(isBrokenLink(l(200, true))).toBe(false)
     expect(isBrokenLink(l(301, true))).toBe(false)
     expect(isBrokenLink(l(null, false))).toBe(false)
+  })
+
+  it('complète une adresse saisie sans schéma', () => {
+    expect(normalizeStartUrl(' exemple.fr ')).toBe('https://exemple.fr')
+    expect(normalizeStartUrl('www.exemple.fr/blog')).toBe('https://www.exemple.fr/blog')
+    expect(normalizeStartUrl('http://exemple.fr/')).toBe('http://exemple.fr/')
+    expect(normalizeStartUrl('ftp://exemple.fr')).toBe('ftp://exemple.fr')
+    expect(normalizeStartUrl('javascript:alert(1)')).toBe('javascript:alert(1)')
+    expect(normalizeStartUrl('')).toBe('')
   })
 })

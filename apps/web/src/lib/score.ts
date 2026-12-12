@@ -37,3 +37,12 @@ export function trendPoints(crawls: Crawl[]): { id: number; health: number; erro
     .sort((a, b) => a.id - b.id)
     .map((c) => ({ id: c.id, health: c.health, errors: c.errors }))
 }
+
+/** Problèmes à traiter d'abord : les erreurs puis les avertissements, les plus répandus en tête (les infos n'en font pas partie). */
+export function priorityIssues<T extends { severity: Severity; count: number }>(issues: T[], limit = 3): T[] {
+  const rank: Record<Severity, number> = { Error: 0, Warning: 1, Info: 2 }
+  return issues
+    .filter((i) => i.severity !== 'Info' && i.count > 0)
+    .sort((a, b) => rank[a.severity] - rank[b.severity] || b.count - a.count)
+    .slice(0, limit)
+}

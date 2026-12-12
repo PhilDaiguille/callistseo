@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RunBadge } from '@/components/Badges'
+import { ExportMenu } from '@/components/ExportMenu'
 import { PageSkeleton } from '@/components/Skeleton'
 import { QueryError } from '@/components/QueryError'
 import { RunProgress } from '@/components/RunProgress'
@@ -132,35 +133,25 @@ export function CrawlPage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" disabled={running} onClick={() => void copyIssues()}>
-            {copied ? 'Copié ✓' : 'Copier les problèmes (IA)'}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={running}
+            title="Copie la liste des problèmes sous forme de texte, à coller dans un assistant IA (ChatGPT, Claude…) pour obtenir un plan de correction."
+            onClick={() => void copyIssues()}
+          >
+            {copied ? 'Copié ✓' : 'Copier pour une IA'}
           </Button>
-          <details className="relative">
-            <summary className="inline-flex h-8 cursor-pointer list-none items-center rounded-lg border border-line bg-card px-3 shadow-pop-sm text-[0.8rem] font-semibold aria-disabled:opacity-50">
-              Exporter ▾
-            </summary>
-            <div className="panel-pop absolute right-0 z-20 mt-1 grid w-52 gap-0.5 p-1">
-              {(
-                [
-                  ['CSV des URL', () => download('csv', 'pages')],
-                  ['CSV des problèmes', () => download('csv', 'issues')],
-                  ['JSON', () => download('json')],
-                  ['Sitemap XML', () => downloadSitemap(id).then(() => setExportError(null), setExportError)],
-                  ['Rapport HTML', () => download('html')],
-                ] as [string, () => Promise<void>][]
-              ).map(([label, run]) => (
-                <button
-                  key={label}
-                  type="button"
-                  disabled={running}
-                  onClick={() => void run()}
-                  className="rounded-lg px-3 py-1.5 text-left text-sm hover:bg-accent disabled:opacity-50"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </details>
+          <ExportMenu
+            disabled={running}
+            items={[
+              { label: 'CSV des URL', hint: 'Un tableau (Excel, Sheets) avec toutes les pages.', run: () => download('csv', 'pages') },
+              { label: 'CSV des problèmes', hint: 'La liste des problèmes à répartir dans l’équipe.', run: () => download('csv', 'issues') },
+              { label: 'JSON', hint: 'Toutes les données, pour un traitement automatique.', run: () => download('json') },
+              { label: 'Sitemap XML', hint: 'Les pages indexables, prêtes à envoyer aux moteurs.', run: () => downloadSitemap(id).then(() => setExportError(null), setExportError) },
+              { label: 'Rapport HTML', hint: 'Un fichier à ouvrir ou envoyer à un client.', run: () => download('html') },
+            ]}
+          />
         </div>
       </div>
 

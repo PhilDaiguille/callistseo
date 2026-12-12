@@ -1,11 +1,12 @@
-import { ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
 import { HealthGauge, SeverityBar } from '@/components/charts'
 import { Stat } from '@/components/Stat'
 import type { Crawl, IssueReport, ReportsResponse, Severity } from '@/lib/api'
 import { errorDelta, healthDelta, previousDone } from '@/lib/delta'
 import { ruleInfo } from '@/lib/rules'
-import { SCORE_LABEL, SEVERITY_COLOR, scoreLevel, severityTotals, share } from '@/lib/score'
+import { SCORE_LABEL, SEVERITY_COLOR, priorityIssues, scoreLevel, severityTotals, share } from '@/lib/score'
 import { cn } from '@/lib/utils'
 
 // Sens des gravités (même définition que `seo-rules/src/info.rs`) : on dit quoi faire, pas seulement combien.
@@ -72,6 +73,8 @@ export function AuditOverview({
         <EmptyState mood="happy">Aucun problème détecté sur cet audit.</EmptyState>
       ) : (
         <>
+          <Priorities issues={priorityIssues(reports.issues)} pages={crawl.pages} onOpen={onOpen} />
+
           <section className="panel grid gap-2 px-4 py-3" aria-labelledby="gravites">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 id="gravites" className="text-base font-bold">
@@ -89,7 +92,10 @@ export function AuditOverview({
             const heading = (
               <>
                 <h2 className="text-lg font-bold">
-                  {g.title} <span className="font-sans text-sm font-semibold text-muted-foreground tabular-nums">({issues.length})</span>
+                  {g.title}{' '}
+                  <span className="font-sans text-sm font-semibold text-muted-foreground tabular-nums">
+                    ({issues.length} {issues.length > 1 ? 'types de problèmes' : 'type de problème'})
+                  </span>
                 </h2>
                 <p className="text-sm text-muted-foreground">{g.meaning}</p>
               </>
@@ -131,7 +137,7 @@ function IssueList({ issues, pages, onOpen }: { issues: IssueReport[]; pages: nu
             >
               <span className="min-w-0">
                 <span className="block font-semibold">{i.label}</span>
-                <span className="block truncate text-xs text-muted-foreground" title={help}>
+                <span className="line-clamp-2 text-xs text-muted-foreground" title={help}>
                   {help}
                 </span>
               </span>
@@ -149,5 +155,38 @@ function IssueList({ issues, pages, onOpen }: { issues: IssueReport[]; pages: nu
         )
       })}
     </ul>
+  )
+}
+
+/** « Par où commencer ? » : les trois problèmes les plus utiles à traiter, pour ne pas se perdre dans la liste complète. */
+function Priorities({ issues, pages, onOpen }: { issues: IssueReport[]; pages: number; onOpen: (report: string) => void }) {
+  if (issues.length === 0) return null
+  return (
+    <section className="panel-pop grid gap-3 p-4" aria-labelledby="priorites">
+      <div>
+        <h2 id="priorites" className="text-lg font-bold">
+          Par où commencer ?
+        </h2>
+        <p className="text-sm text-muted-foreground">Les problèmes les plus utiles à corriger en premier : d’abord ce qui est cassé, puis ce qui touche le plus de pages.</p>
+      </div>
+      <ol className="grid gap-2">
+        {issues.map((i, n) => (
+          <li key={i.id} className="grid gap-2 rounded-xl bg-muted px-3 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
+            <span aria-hidden className="hidden size-7 items-center justify-center rounded-full bg-card text-sm font-extrabold sm:flex">
+              {n + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-semibold">
+                {i.label} <span className="font-normal text-muted-foreground">· {i.count.toLocaleString('fr-FR')} URL ({share(i.count, pages).text})</span>
+              </span>
+              <span className="block text-sm text-muted-foreground">{ruleInfo(i.rule).help}</span>
+            </span>
+            <Button variant="outline" size="sm" onClick={() => onOpen(i.id)} aria-label={`Voir les URL concernées par : ${i.label}`}>
+              Voir les URL <ArrowRight aria-hidden />
+            </Button>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
