@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Crawl } from './api'
-import { scoreLevel, severityTotals, share, trendPoints } from './score'
+import { priorityIssues, scoreLevel, severityTotals, share, trendPoints } from './score'
 
 const crawl = (id: number, health: number | null, status: Crawl['status'] = 'done'): Crawl => ({
   id, project_id: 1, project: 'p', start_url: 'http://a.test/', status, started_at: id, finished_at: id, error: null, pages: 10, errors: 1, warnings: 0, health,
@@ -23,5 +23,11 @@ describe('score', () => {
   it('keeps finished audits with a score, oldest first', () => {
     const points = trendPoints([crawl(3, 90), crawl(4, null, 'running'), crawl(1, 70), crawl(2, null, 'failed')])
     expect(points.map((p) => p.id)).toEqual([1, 3])
+  })
+
+  it('classe les problèmes à traiter d\'abord, sans les infos', () => {
+    const i = (rule: string, severity: 'Error' | 'Warning' | 'Info', count: number) => ({ rule, severity, count })
+    const out = priorityIssues([i('a', 'Info', 99), i('b', 'Warning', 50), i('c', 'Error', 2), i('d', 'Error', 9), i('e', 'Warning', 70)], 3)
+    expect(out.map((x) => x.rule)).toEqual(['d', 'c', 'e'])
   })
 })

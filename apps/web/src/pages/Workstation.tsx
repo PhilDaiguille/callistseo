@@ -131,8 +131,8 @@ export function Workstation({
               ))}
             </div>
           </details>
-          <Button variant="outline" size="sm" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K">
-            ⌘&nbsp;K
+          <Button variant="outline" size="sm" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K" title="Ouvrir la liste des actions et des rapports (raccourci : Ctrl+K ou ⌘K)">
+            Actions <kbd className="font-sans text-muted-foreground">⌘K</kbd>
           </Button>
         </div>
         <DataTable

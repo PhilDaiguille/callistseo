@@ -7,7 +7,7 @@ export function QueryError({ error }: { error: unknown }) {
     error instanceof ApiError && error.status === 401
       ? ' — connectez-vous avec le mot de passe de l’équipe (page /login).'
       : error instanceof TypeError
-        ? ' — l’API est-elle lancée ? (callistseo serve --db audits.db)'
+        ? ' — impossible de joindre le serveur CallistSEO. Vérifiez qu’il est démarré et que votre connexion fonctionne, puis rechargez la page.'
         : ''
   return (
     <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive-soft px-3 py-2 text-sm text-destructive">

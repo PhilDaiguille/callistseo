@@ -14,7 +14,7 @@ Le moteur (crawl, règles, stockage, exports, API, interface web, desktop, Docke
 | Stockage et historique | ✅ | SQLite, migrations v1→v17, comparaison d'audits |
 | API | ✅ | projets, audits, rapports, segments, planification, configuration |
 | MCP (assistants IA) | ✅ | `callistseo mcp` : 13 outils ; reste : transport HTTP, ressources |
-| Interface web | ✅ | poste de travail, palette ⌘K, thème clair/sombre, mobile, tableau de bord (score de santé, tendance, gravités), barre latérale avec sélecteur de projet (structure façon OpenSEO), vue d'ensemble d'audit groupée par gravité, bannière de mise à jour (desktop) ; accueil guidé « Premiers pas » et carte assistant IA (MCP) sur la page projet ; reste : vue Search Console |
+| Interface web | ✅ | poste de travail, palette ⌘K, thème clair/sombre, mobile, tableau de bord (score de santé, tendance, gravités), barre latérale avec sélecteur de projet (structure façon OpenSEO), vue d'ensemble d'audit groupée par gravité, bannière de mise à jour (desktop) ; accueil guidé « Premiers pas » et carte assistant IA (MCP) sur la page projet ; passe d'ergonomie (déc. 2026 : « Par où commencer ? », adresse sans https://, menu d'export commenté, maillage expliqué) ; reste : vue Search Console |
 | Desktop (Tauri) | 🟡 | fonctionne en processus ; release sur tag `v*` ; reste : essais Windows/Linux, signature |
 | Docker / web | 🟡 | image durcie et publiée (ghcr), HTTPS par Caddy, CSP, limite de connexion, journal d'accès ; reste : comptes |
 | Site vitrine | ✅ | `site/index.html` autonome ; reste : domaine et publication |

@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
+import { normalizeStartUrl } from '@/lib/url'
 import { useDocumentTitle } from '@/lib/title'
 
 function NewProjectForm({ onDone }: { onDone: () => void }) {
@@ -32,26 +33,27 @@ function NewProjectForm({ onDone }: { onDone: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle>Nouveau projet</CardTitle>
-        <CardDescription>Un projet correspond à un site à auditer régulièrement.</CardDescription>
+        <CardDescription>Un projet correspond à un site à auditer régulièrement. Après sa création, un clic sur « Lancer un audit » explore le site et liste ce qu’il y a à corriger.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
-          className="grid gap-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+          className="grid gap-4 sm:grid-cols-[1fr_2fr_auto] sm:items-start"
           onSubmit={(e) => {
             e.preventDefault()
-            create.mutate({ name: name.trim(), start_url: url.trim() })
+            create.mutate({ name: name.trim(), start_url: normalizeStartUrl(url) })
           }}
         >
-          <div className="grid gap-1.5">
+          <div className="grid content-start gap-1.5">
             <Label htmlFor="project-name">Nom</Label>
             <Input id="project-name" autoFocus required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="Mon site" />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="project-url">URL de départ</Label>
-            <Input id="project-url" required type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://exemple.fr/" />
+          <div className="grid content-start gap-1.5">
+            <Label htmlFor="project-url">Adresse du site</Label>
+            <Input id="project-url" required type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="project-url-help" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="exemple.fr" />
+            <p id="project-url-help" className="text-xs text-muted-foreground">L’audit part de cette page et suit les liens du site. « https:// » est ajouté si vous l’oubliez.</p>
           </div>
-          <Button type="submit" disabled={create.isPending}>
-            Créer
+          <Button type="submit" className="sm:mt-[1.625rem]" disabled={create.isPending}>
+            {create.isPending ? 'Création…' : 'Créer'}
           </Button>
         </form>
         {create.error && (
@@ -83,7 +85,7 @@ export function ProjectsPage() {
       <QueryError error={projects.error} />
       {projects.isPending && !projects.error && <PageSkeleton rows={2} />}
       {empty && !creating && (
-        <EmptyState mood="sleepy">Aucun projet pour l'instant. Créez-en un ci-dessus pour lancer un premier audit.</EmptyState>
+        <EmptyState mood="sleepy">Aucun projet pour l'instant. Renseignez l’adresse de votre site ci-dessus : en deux clics, vous obtenez un score de santé et la liste des problèmes à corriger.</EmptyState>
       )}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {projects.data?.map((p) => {

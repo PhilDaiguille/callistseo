@@ -31,3 +31,13 @@ export interface LinkItem {
 
 /** Lien à corriger : réponse 4xx/5xx ou page explorée sans réponse (erreur réseau). Une page non explorée n'est pas « cassée ». */
 export const isBrokenLink = (l: LinkItem): boolean => l.crawled && (l.status === null || l.status >= 400)
+
+/**
+ * Adresse de départ saisie par un non-initié : « exemple.fr » devient « https://exemple.fr ».
+ * Un schéma autre que http(s) (ftp, javascript…) est laissé tel quel : l'API le refusera.
+ */
+export function normalizeStartUrl(input: string): string {
+  const text = input.trim()
+  if (text === '' || /^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^(javascript|data|mailto):/i.test(text)) return text
+  return `https://${text.replace(/^\/+/, '')}`
+}

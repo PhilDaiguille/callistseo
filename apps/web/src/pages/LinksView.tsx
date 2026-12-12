@@ -55,9 +55,14 @@ export function LinksView({ crawlId, crawlStatus }: { crawlId: number; crawlStat
         <Stat label="Pages orphelines" value={l.orphans.total} />
         <Stat label="Profondeur maximale" value={l.depths.at(-1)?.depth ?? 0} />
       </div>
+      <p className="max-w-prose text-sm text-muted-foreground">
+        Le maillage, ce sont les liens d’une page du site vers une autre. Une <b>page orpheline</b> n’est reliée depuis aucune autre page : visiteurs et robots ont du mal à la trouver. La <b>profondeur</b> est le nombre de clics
+        nécessaires depuis l’adresse de départ de l’audit pour l’atteindre (les pages connues seulement par le sitemap sont au niveau 1).
+      </p>
 
       <section className="grid gap-2">
         <h3 className="text-lg font-bold">Pages par profondeur</h3>
+        <p className="text-sm text-muted-foreground">Idéalement, les pages importantes sont à 3 clics ou moins du point de départ.</p>
         <ul className="grid gap-1.5 panel px-4 py-3">
           {l.depths.map((d) => (
             <li key={d.depth} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">

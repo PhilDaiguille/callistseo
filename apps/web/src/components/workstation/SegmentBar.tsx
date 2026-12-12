@@ -55,8 +55,8 @@ export function SegmentBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="text-xs font-semibold text-muted-foreground" htmlFor="segment-select">
-        Segment
+      <label className="text-xs font-semibold text-muted-foreground" htmlFor="segment-select" title="Un segment est un filtre enregistré, par exemple « les pages du blog en erreur ».">
+        Segment (filtre enregistré)
       </label>
       <select id="segment-select" className="field h-8 text-[0.8rem]" value={active ?? ''} onChange={(e) => onSelect(e.target.value ? Number(e.target.value) : null)} title={current ? describe(current.definition) : undefined}>
         <option value="">Toutes les URL</option>

@@ -134,7 +134,7 @@ export function DataTable({
             })}
           </div>
           {rows.length === 0 && !query.isPending && (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Aucune URL dans ce rapport.</p>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Aucune URL à afficher. Si vous avez saisi un filtre ou choisi un segment, essayez de les retirer.</p>
           )}
           <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
             {items.map((vi) => {
